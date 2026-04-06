@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Family Health Monitor - Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #4F46E5;
+            /* Modern Indigo */
+            --primary-light: #EEF2FF;
+            --bg-color: #F8FAFC;
+            /* Slate 50 */
+            --surface: #FFFFFF;
+            --text-main: #0F172A;
+            /* Slate 900 */
+            --text-muted: #64748B;
+            /* Slate 500 */
+            --success: #10B981;
+            --success-light: #D1FAE5;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --border: #E2E8F0;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --shadow-soft: 0 10px 40px -10px rgba(0, 0, 0, 0.04);
+            --shadow-hover: 0 20px 40px -10px rgba(79, 70, 229, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            width: 280px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 2rem 1.5rem;
+            position: fixed;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 3rem;
+            text-decoration: none;
+        }
+
+        .brand i {
+            color: var(--primary);
+            background: var(--primary-light);
+            padding: 10px;
+            border-radius: 12px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 18px;
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            border-radius: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover {
+            background: var(--bg-color);
+            color: var(--text-main);
+        }
+
+        .nav-link.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.2);
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .logout-btn {
+            margin-top: auto;
+            color: var(--danger);
+        }
+
+        .logout-btn:hover {
+            background: #FEE2E2;
+            color: var(--danger);
+        }
+
+        /* --- Main Content --- */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* --- Top Bar --- */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            padding: 1rem 2rem;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            position: sticky;
+            top: 2rem;
+            z-index: 90;
+        }
+
+        .page-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--success-light);
+            color: #047857;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-left: 1rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+        }
+
+        .user-controls {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .icon-btn {
+            background: var(--bg-color);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            cursor: pointer;
+            position: relative;
+            transition: 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: var(--border);
+            color: var(--text-main);
+        }
+
+        .notification-dot {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+            border: 2px solid var(--surface);
+        }
+
+        .profile-menu {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .profile-menu img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .profile-info h4 {
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .profile-info p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* --- Dashboard Grid --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card-header {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Hero Section */
+        .hero-card {
+            background: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%);
+            color: white;
+            position: relative;
+            overflow: hidden;
+            border: none;
+        }
+
+        .hero-bg-shape {
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            filter: blur(40px);
+        }
+
+        .hero-status {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 0.5rem;
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ai-insight {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 1.25rem;
+            border-radius: var(--radius-md);
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .ai-insight i {
+            background: white;
+            color: var(--primary);
+            padding: 10px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+        }
+
+        .ai-insight p {
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        /* Bento Grid Insights */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.25rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.25rem;
+            background: var(--bg-color);
+            border-radius: var(--radius-md);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .icon-blue {
+            background: #DBEAFE;
+            color: #2563EB;
+        }
+
+        .icon-green {
+            background: #D1FAE5;
+            color: #059669;
+        }
+
+        .icon-orange {
+            background: #FEF3C7;
+            color: #D97706;
+        }
+
+        .icon-red {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+
+        .stat-info p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .stat-info h5 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Alerts & Actions */
+        .alert-box {
+            background: var(--success-light);
+            border: 1px solid #A7F3D0;
+            padding: 1.25rem;
+            border-radius: var(--radius-md);
+            display: flex;
+            gap: 16px;
+            margin-bottom: 1.5rem;
+        }
+
+        .alert-box.clear {
+            color: #065F46;
+        }
+
+        .alert-box i {
+            font-size: 1.5rem;
+        }
+
+        .alert-box h5 {
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .alert-box p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .action-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.25rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: 0.2s;
+        }
+
+        .action-btn:hover {
+            background: var(--bg-color);
+            border-color: #CBD5E1;
+        }
+
+        .action-btn i.arrow {
+            color: var(--text-muted);
+        }
+
+        /* --- Floating Action Button --- */
+        .fab-wrapper {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            gap: 12px;
+            z-index: 1000;
+        }
+
+        .fab-main {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            font-size: 24px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.4);
+            transition: 0.3s;
+        }
+
+        .fab-main:hover {
+            transform: scale(1.05);
+        }
+
+        .fab-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            opacity: 0;
+            transform: translateY(20px) scale(0.9);
+            visibility: hidden;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .fab-wrapper:hover .fab-menu {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            visibility: visible;
+        }
+
+        .fab-item {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--surface);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            font-size: 18px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: 0.2s;
+        }
+
+        .fab-item:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .fab-item.danger:hover {
+            background: #FEE2E2;
+            color: var(--danger);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 1.5rem;
+            }
+
+            .topbar {
+                top: 1rem;
+                padding: 1rem;
+            }
+
+            .bento-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <a href="#" class="brand">
+            <i class="fas fa-wave-square"></i>
+            <span>HealthAI</span>
+        </a>
+        <ul class="nav-menu">
+            <li><a href="#" class="nav-link active"><i class="fas fa-border-all"></i> Dashboard</a></li>
+            <li><a href="#" class="nav-link"><i class="fas fa-user-friends"></i> Family</a></li>
+            <li><a href="#" class="nav-link"><i class="fas fa-video"></i> Cameras</a></li>
+            <li><a href="#" class="nav-link"><i class="fas fa-robot"></i> AI Assistant</a></li>
+        </ul>
+        <a href="#" class="nav-link logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div style="display: flex; align-items: center;">
+                <h2 class="page-title">Overview</h2>
+                <div class="status-badge">
+                    <div class="status-dot"></div> System Healthy
+                </div>
+            </div>
+
+            <div class="user-controls">
+                <button class="icon-btn">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-dot"></span>
+                </button>
+                <div class="profile-menu">
+                    <img src="https://ui-avatars.com/api/?name=Eleanor+Pena&background=F3F4F6&color=0F172A"
+                        alt="Profile">
+                    <div class="profile-info">
+                        <h4>Eleanor Pena</h4>
+                        <p>Patient Profile <i class="fas fa-chevron-down"
+                                style="font-size: 10px; margin-left: 4px;"></i></p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-grid">
+
+            <div class="left-col">
+                <div class="card hero-card">
+                    <div class="hero-bg-shape"></div>
+                    <p class="hero-status">Current Health Status</p>
+                    <h1 class="hero-title"><i class="fas fa-check-circle text-success"></i> Stable</h1>
+
+                    <div class="ai-insight">
+                        <i class="fas fa-sparkles"></i>
+                        <div>
+                            <h4 style="margin-bottom: 4px;">AI Summary</h4>
+                            <p>BP slightly increased in the afternoon, but overall vitals remain stable. Medication
+                                schedule is on track and rest patterns are optimal.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bento-grid">
+                    <div class="stat-card border border-light">
+                        <div class="stat-icon icon-blue"><i class="fas fa-cloud-arrow-up"></i></div>
+                        <div class="stat-info">
+                            <p>Last Upload</p>
+                            <h5>Today, 08:30 AM</h5>
+                        </div>
+                    </div>
+                    <div class="stat-card border border-light">
+                        <div class="stat-icon icon-green"><i class="fas fa-capsules"></i></div>
+                        <div class="stat-info">
+                            <p>Medication</p>
+                            <h5>Morning Dose Taken</h5>
+                        </div>
+                    </div>
+                    <div class="stat-card border border-light">
+                        <div class="stat-icon icon-orange"><i class="fas fa-apple-whole"></i></div>
+                        <div class="stat-info">
+                            <p>Diet Status</p>
+                            <h5>Breakfast Logged</h5>
+                        </div>
+                    </div>
+                    <div class="stat-card border border-light">
+                        <div class="stat-icon icon-red"><i class="fas fa-heart-pulse"></i></div>
+                        <div class="stat-info">
+                            <p>Vitals Trend</p>
+                            <h5>Pulse Stable Today</h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-col">
+                <div class="card" style="margin-bottom: 1.5rem;">
+                    <h3 class="card-header">Live Alerts</h3>
+                    <div class="alert-box clear">
+                        <i class="fas fa-shield-check"></i>
+                        <div>
+                            <h5>All Clear</h5>
+                            <p>No critical warnings or alerts detected at this time.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-header">Quick Actions</h3>
+                    <button class="action-btn">
+                        <span><i class="fas fa-file-medical" style="color: var(--primary); width: 24px;"></i> Upload
+                            Report</span>
+                        <i class="fas fa-arrow-right arrow"></i>
+                    </button>
+                    <button class="action-btn">
+                        <span><i class="fas fa-video" style="color: var(--warning); width: 24px;"></i> View
+                            Cameras</span>
+                        <i class="fas fa-arrow-right arrow"></i>
+                    </button>
+                    <button class="action-btn">
+                        <span><i class="fas fa-clipboard-list" style="color: var(--success); width: 24px;"></i> Log
+                            Medication</span>
+                        <i class="fas fa-arrow-right arrow"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div class="fab-wrapper">
+        <button class="fab-main"><i class="fas fa-plus"></i></button>
+        <div class="fab-menu">
+            <button class="fab-item danger" title="Emergency"><i class="fas fa-phone"></i></button>
+            <button class="fab-item" title="View Cameras"><i class="fas fa-video"></i></button>
+            <button class="fab-item" title="Upload Report"><i class="fas fa-cloud-arrow-up"></i></button>
+        </div>
+    </div>
+
+</body>
+
+</html>
